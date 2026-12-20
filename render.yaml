@@ -1,0 +1,25 @@
+databases:
+  - name: pfe-db
+    plan: free
+    databaseName: pfe
+
+services:
+  - type: web
+    name: pfe-assistant
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.render
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: pfe-db
+          property: connectionString
+      - key: APP_PASSWORD
+        sync: false        # Render te demandera la valeur au déploiement
+      - key: PROFIL_NOM
+        value: Wassim Rahali
+      - key: USE_BROWSER
+        value: "0"         # pas de Chromium (512 Mo de RAM)
+      - key: SMTP_ENABLED
+        value: "0"         # Render free bloque les ports SMTP sortants
